@@ -4,10 +4,10 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+
 
 import mockito.entity.User;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,15 +15,15 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UserRepositoryTest {
 
     @Autowired
-    private TestEntityManager entityManager;
-
-    @Autowired
     private UserRepository userRepository;
 
     @Test
     public void testFindById() {
-        User user = new User("John", "john.doe@example.com");
-        entityManager.persistAndFlush(user);
+        User user = User.builder()
+                .name("John").email("john.doe@example.com")
+                .build();
+
+        userRepository.save(user);
 
         Optional<User> retrievedUser = userRepository.findById(user.getId());
 

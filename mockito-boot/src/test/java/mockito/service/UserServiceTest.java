@@ -26,7 +26,9 @@ public class UserServiceTest {
 
     @Test
     public void testGetUserById() {
-        User user = new User("John", "john.doe@example.com");
+        User user = User.builder()
+                .name("John").email("john.doe@example.com")
+                .build();
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
         Optional<User> foundUser = userService.getUserById(1L);
