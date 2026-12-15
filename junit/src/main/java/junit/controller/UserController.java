@@ -1,69 +1,57 @@
 package junit.controller;
 
-import junit.entity.User;
+import jakarta.validation.Valid;
+import junit.model.UserRequest;
+import junit.model.UserResponse;
 import junit.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-	@Autowired
-	private UserService userService;
+	private final UserService userService;
+
+	public UserController(UserService userService) {
+		this.userService = userService;
+	}
 
 	@GetMapping
-	public List<User> getAllUsers() {
+	public List<UserResponse> getAllUsers() {
 		return userService.getAllUsers();
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<User> getUserById(@PathVariable Long id) {
-		Optional<User> user = userService.getUserById(id);
-		/*
-			old code style
-		if (user.isPresent()) {
-			return ResponseEntity.ok(user.get());
-		} else {
-			return ResponseEntity.notFound().build();
-		}
-		 */
-        return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+		return ResponseEntity.ok(userService.getUserById(id));
 	}
 
 	@GetMapping("/email/{email}")
-	public ResponseEntity<User> getUserByEmail(@PathVariable String email) {
-		Optional<User> user = userService.getUserByEmail(email);
-		return user.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+	public ResponseEntity<UserResponse> getUserByEmail(@PathVariable String email) {
+		return ResponseEntity.ok(userService.getUserByEmail(email));
 	}
+
 	@PostMapping
-	public ResponseEntity<User> createUser(@RequestBody User user) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(user));
+	public ResponseEntity<UserResponse> createUser(@Valid @RequestBody UserRequest request) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(userService.createUser(request));
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User userDetails) {
-		User updatedUser = userService.updateUser(id, userDetails);
-		if (updatedUser != null) {
-			return ResponseEntity.ok(updatedUser);
-		} else {
-			return ResponseEntity.notFound().build();
-		}
+	public ResponseEntity<UserResponse> updateUser(
+			@PathVariable Long id,
+			@Valid @RequestBody UserRequest request) {
+		return ResponseEntity.ok(userService.updateUser(id, request));
 	}
 
 	@PatchMapping("/{id}")
-	public ResponseEntity<User> updateEmail(@PathVariable Long id,@RequestBody User userDetails) {
-		User updatedUser = userService.updateEmail(id, userDetails.getEmail());
-		if (updatedUser != null) {
-			return ResponseEntity.ok(updatedUser);
-		} else {
-			return ResponseEntity.notFound().build();
-		}
+	public ResponseEntity<UserResponse> updateEmail(
+			@PathVariable Long id,
+			@RequestBody UserRequest request) {
+		return ResponseEntity.ok(userService.updateEmail(id, request.getEmail()));
 	}
 
 	@DeleteMapping("/{id}")
